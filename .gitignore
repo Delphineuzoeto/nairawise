@@ -1,0 +1,3 @@
+nwvenv/
+__pycache__/
+.env
