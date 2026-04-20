@@ -93,3 +93,24 @@ patterns), offline/low-data capable, free forever.
 ## Files not yet shown to me
 NAIRAWISE_PITCH.md in full (only the summary block). If more exists, 
 should be reviewed before major scope decisions.
+
+
+## Day 1 end state (Apr 20 evening)
+- 381 Reddit posts in evals/raw_reddit.jsonl, scored + ranked in evals/filtered.jsonl
+- Top-of-filter noise is viral news; real scam content at composite scores 5-15
+- Nairaland Crime section accessible via Playwright (headless=False), 
+  Cloudflare passes cleanly
+- Nairaland HTML structure: thread links are <a> inside <b> inside 
+  <td class="w"> (alternating empty class), URL pattern /<id>/<slug>
+- Got 65 thread links from Crime page 1 alone — strong density
+- Safety-threat scams visible in first page results (trafficking, 
+  kidnapping, impersonation) — confirms expanded scope
+
+## Tomorrow's priority
+1. Write nairaland_scraper.py — iterate Crime + Investment sections, 
+   follow thread links, extract post bodies
+2. Combine Reddit + Nairaland data → extract actual scam messages from 
+   narratives (probably using Gemma itself to extract)
+3. Label 50-100 scam messages into evals/samples.jsonl
+4. Write system_v2.txt with structured output + safety mode
+5. Build eval runner to compare prompt versions
