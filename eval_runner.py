@@ -26,19 +26,19 @@ missing lines, and stray prose around the structured block.
 
 import argparse
 import json
-import re
 import sys
 import time
 from datetime import datetime
 from pathlib import Path
 
 import ollama
+from nairawise_core import MODEL_NAME, parse_detector_output
 
 ROOT = Path(__file__).parent
 SAMPLES = ROOT / "evals" / "samples.jsonl"
 DEFAULT_PROMPT = ROOT / "prompts" / "system_v2.txt"
 RESULTS_DIR = ROOT / "evals"
-MODEL = "gemma4:e2b"
+MODEL = MODEL_NAME
 
 
 def load_samples(path: Path) -> list[dict]:
@@ -70,39 +70,8 @@ def run_detector(system_prompt: str, message: str) -> str:
 
 
 def parse_output(raw: str) -> dict:
-    """
-    Parse the structured output into fields. Tolerant of case variations,
-    missing lines, and stray text. Missing fields return None.
-    """
-    fields = {
-        "verdict": None,
-        "scam_type": None,
-        "confidence": None,
-        "why": None,
-        "what_to_do": None,
-    }
-
-    patterns = {
-        "verdict": r"VERDICT\s*:\s*(\w+)",
-        "scam_type": r"TYPE\s*:\s*(\w+)",
-        "confidence": r"CONFIDENCE\s*:\s*(\w+)",
-        "why": r"WHY\s*:\s*(.+?)(?=\n[A-Z][A-Z\s]+:|\Z)",
-        "what_to_do": r"WHAT\s+TO\s+DO\s*:\s*(.+?)(?=\n[A-Z][A-Z\s]+:|\Z)",
-    }
-
-    for field, pattern in patterns.items():
-        match = re.search(pattern, raw, re.IGNORECASE | re.DOTALL)
-        if match:
-            value = match.group(1).strip()
-            if field in {"verdict", "scam_type", "confidence"}:
-                value = value.lower()
-            fields[field] = value
-
-    # Normalize "none" scam_type to None for comparison with gold labels
-    if fields["scam_type"] == "none":
-        fields["scam_type"] = None
-
-    return fields
+    """Parse structured model output into canonical NairaWise fields."""
+    return parse_detector_output(raw)
 
 
 def progress_path(prompt_path: Path) -> Path:
@@ -159,6 +128,9 @@ def evaluate(samples: list[dict], system_prompt: str, prompt_path: Path,
         print(f"Cleared previous progress at {progress_file.name}\n")
 
     results, done_idx = load_progress(progress_file)
+    valid_sample_idx = set(range(len(samples)))
+    results = [r for r in results if r.get("sample_idx") in valid_sample_idx]
+    done_idx = {i for i in done_idx if i in valid_sample_idx}
     if results:
         print(f"Resuming: {len(results)} samples already done, "
               f"{len(samples) - len(results)} remaining\n")

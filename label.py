@@ -1,6 +1,7 @@
-import csv, json
-from pathlib import Path
 from datetime import datetime, timezone
+import csv
+import json
+from pathlib import Path
 
 CANDIDATES = Path("evals/candidates.csv")
 SAMPLES = Path("evals/samples.jsonl")
@@ -17,7 +18,7 @@ def already_labeled():
     if not SAMPLES.exists():
         return set()
     seen = set()
-    with SAMPLES.open() as f:
+    with SAMPLES.open(encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if line:
@@ -27,15 +28,15 @@ def already_labeled():
 def main():
     labeled = already_labeled()
     rows = []
-    with CANDIDATES.open() as f:
+    with CANDIDATES.open(encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
             if row.get("post_id") not in labeled:
                 rows.append(row)
 
     print(f"{len(rows)} to label ({len(labeled)} done)")
-    print("1=financial 2=safety 3=social_eng 4=legit s=skip q=quit\n")
+    print("1=financial 2=safety 3=social_eng 4=legit 5=off_topic s=skip q=quit\n")
 
-    with SAMPLES.open("a") as out:
+    with SAMPLES.open("a", encoding="utf-8") as out:
         for i, row in enumerate(rows, 1):
             print("=" * 60)
             print(f"[{i}/{len(rows)}] r/{row.get('subreddit')} score={row.get('score')}")
@@ -48,14 +49,18 @@ def main():
                 if c == "s": break
                 if c in LABEL_MAP:
                     v, t = LABEL_MAP[c]
+                    message = row.get("body") or row.get("title") or ""
                     out.write(json.dumps({
                         "post_id": row.get("post_id"),
+                        "message": message,
                         "title": row.get("title"),
                         "body": row.get("body", ""),
                         "verdict": v,
                         "scam_type": t,
+                        "source": "candidates_csv",
+                        "post_url": row.get("url"),
                         "labeled_at": datetime.now(tz=timezone.utc).isoformat(),
-                    }) + "\n")
+                    }, ensure_ascii=False) + "\n")
                     out.flush()
                     break
                 print("  use 1/2/3/4/s/q")

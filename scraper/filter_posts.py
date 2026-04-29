@@ -76,6 +76,7 @@ def score_post(post: dict) -> dict:
 
     return {
         **post,
+        "composite_score": round(composite, 2),
         "_score": round(composite, 2),
         "_keyword_hits": keyword_hits,
         "_selftext_len": selftext_len,

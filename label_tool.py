@@ -60,7 +60,7 @@ def load_filtered(limit: int | None) -> list[dict]:
                 posts.append(json.loads(line))
     # Expecting a 'composite_score' or similar; fall back to 'score'
     def sort_key(p):
-        return p.get("composite_score") or p.get("score") or 0
+        return p.get("composite_score") or p.get("_score") or p.get("score") or 0
     posts.sort(key=sort_key, reverse=True)
     return posts[:limit] if limit else posts
 
@@ -120,7 +120,7 @@ def extract_mode(limit: int | None) -> None:
                 "subreddit": post.get("subreddit"),
                 "title": post.get("title"),
                 "post_url": post.get("url"),
-                "composite_score": post.get("composite_score"),
+                "composite_score": post.get("composite_score") or post.get("_score"),
                 "extracted_message": extracted,
                 "extracted_at": datetime.now(tz=timezone.utc).isoformat(),
             }

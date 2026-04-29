@@ -8,25 +8,14 @@ Everything else in NairaWise (Streamlit UI, evaluation script, future Android
 port) calls into analyze_message(). Keep the contract stable.
 """
 
+from pathlib import Path
+
 import ollama
 
-MODEL_NAME = "gemma4:e2b"
+from nairawise_core import MODEL_NAME
 
-SYSTEM_PROMPT = """You are NairaWise, a scam detection assistant for Nigerians.
-
-You help everyday Nigerians identify fake investment schemes, fake job offers,
-and fake real estate deals. Your users are often elderly, have limited English,
-or limited financial literacy.
-
-When analyzing a message, you should:
-1. Determine whether it is likely a scam (yes / no / unclear)
-2. Identify the specific scam type if it is a scam
-3. Explain the red flags in plain, simple language
-4. Tell the user what to do next
-
-Keep responses friendly but direct. Do not use jargon. Do not hedge when a
-message is clearly a scam — say so plainly.
-"""
+ROOT = Path(__file__).parent
+SYSTEM_PROMPT_PATH = ROOT / "prompts" / "system_v2.txt"
 
 
 def analyze_message(message: str) -> str:
@@ -39,10 +28,11 @@ def analyze_message(message: str) -> str:
     Returns:
         The model's analysis as a string.
     """
+    system_prompt = SYSTEM_PROMPT_PATH.read_text(encoding="utf-8")
     response = ollama.chat(
         model=MODEL_NAME,
         messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": system_prompt},
             {"role": "user", "content": message},
         ],
     )
