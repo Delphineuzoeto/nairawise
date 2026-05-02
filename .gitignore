@@ -1,3 +1,23 @@
+# Virtual env
 nwvenv/
+
+# Python cache
 __pycache__/
+*.pyc
+*.pyo
+
+# Environment
 .env
+
+# Eval working files (resume progress, not committed artifacts)
+evals/_progress_*.jsonl
+
+# Local test files
+test_screenshot.png
+test_whatsapp.png
+
+# Editor / OS files
+.vscode/
+.idea/
+.DS_Store
+*.swp

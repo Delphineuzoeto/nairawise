@@ -2,7 +2,7 @@
 
 *Built by [@Delphine5012](https://x.com/Delphine5012). Powered by Gemma 4 E2B via Ollama.*
 
-*Demo video: [YouTube link]* &nbsp;&nbsp;|&nbsp;&nbsp; *Code: [GitHub link]*
+*Demo video:  (https://youtu.be/NND5EU1IwK0)* &nbsp;&nbsp;|&nbsp;&nbsp; *Code: [GitHub link]*
 
 ---
 
@@ -184,4 +184,4 @@ The next Ponzi is already being branded. The next fake interview is already bein
 
 ---
 
-*Built by [@Delphine5012](https://x.com/Delphine5012). Code at [GitHub link]. Demo at [YouTube link]. Submitted to the Gemma 4 Good Hackathon, May 2026.*
+*Built by [@Delphine5012](https://x.com/Delphine5012). Code at [GitHub link]. Demo at (https://youtu.be/NND5EU1IwK0). Submitted to the Gemma 4 Good Hackathon, May 2026.*
